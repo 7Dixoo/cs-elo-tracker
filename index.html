@@ -354,7 +354,7 @@
       <div id="csSection">
         <!-- CS Players -->
         <div class="page active" id="page-cs-players">
-          <div class="page-header"><h1 class="page-title">Таблиця гравців</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-cancel" id="recalcFormBtn" style="display:none">Перерахувати форму</button><button class="btn btn-primary" id="addCsPlayerBtn" style="display:none">+ Додати гравця</button></div></div>
+          <div class="page-header"><h1 class="page-title">Таблиця гравців</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="addCsPlayerBtn" style="display:none">+ Додати гравця</button></div></div>
           <div class="table-wrap">
             <table>
               <thead><tr>
@@ -645,7 +645,6 @@
       document.getElementById('gameSwitcher').classList.toggle('visible', isAdmin);
       document.getElementById('addCsPlayerBtn').style.display = isAdmin ? '' : 'none';
       document.getElementById('csActionsTh').style.display = isAdmin ? '' : 'none';
-      document.getElementById('recalcFormBtn').style.display = isAdmin ? '' : 'none';
       if (csPlayersLoaded) renderCsTable();
       if (!isAdmin && isDota) switchGame(false);
     }
@@ -831,29 +830,7 @@
         if (failed) document.getElementById('csPlayerError').textContent = 'Не вдалося зберегти. Спробуйте ще раз.';
       }
     });
- 
-    /* ═══ CS: ONE-TIME FORM RECALCULATION (admin) ═══
-       Rewrites the stored `form` of every player from their ratingHistory using the current computeForm().
-       Only touches players whose stored value differs, so it is safe to run again. Remove this block and the
-       #recalcFormBtn button once the migration has been run. */
-    document.getElementById('recalcFormBtn').addEventListener('click', async () => {
-      if (!isAdmin) return;
-      const btn = document.getElementById('recalcFormBtn');
-      const changes = allCsPlayers.filter(p => computeForm(p.ratingHistory) !== (p.form ?? null));
-      if (!changes.length) { alert('Форма всіх гравців уже актуальна.'); return; }
-      if (!confirm('Оновити форму для ' + changes.length + ' гравців за новою формулою?')) return;
-      btn.disabled = true; btn.textContent = 'Оновлення...';
-      let ok = 0, fail = 0;
-      await Promise.all(changes.map(async p => {
-        const f = computeForm(p.ratingHistory);
-        try { await updateDoc(doc(db, 'players', p._id), { form: f }); p.form = f; ok++; }
-        catch (e) { console.error('Form recalc failed', p.nickname, e); fail++; }
-      }));
-      btn.disabled = false; btn.textContent = 'Перерахувати форму';
-      renderCsTable();
-      alert('Оновлено: ' + ok + (fail ? ', помилок: ' + fail + ' (натисніть ще раз, щоб повторити)' : ''));
-    });
-
+    
     /* ═══ DOTA PLAYERS ═══ */
     async function loadDotaPlayers() {
       const tbody = document.getElementById('dotaTbody');
