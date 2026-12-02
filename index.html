@@ -354,7 +354,7 @@
       <div id="csSection">
         <!-- CS Players -->
         <div class="page active" id="page-cs-players">
-          <div class="page-header"><h1 class="page-title">Таблиця гравців</h1><button class="btn btn-primary" id="addCsPlayerBtn" style="display:none">+ Додати гравця</button></div>
+          <div class="page-header"><h1 class="page-title">Таблиця гравців</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-cancel" id="recalcFormBtn" style="display:none">Перерахувати форму</button><button class="btn btn-primary" id="addCsPlayerBtn" style="display:none">+ Додати гравця</button></div></div>
           <div class="table-wrap">
             <table>
               <thead><tr>
@@ -604,12 +604,14 @@
       return m;
     }
  
-    // Form = average of a player's last 5 recorded map ratings. Needs at least 5 or it's null (shown as "-").
+    // Form = average of a player's most recent recorded map ratings, using up to the last FORM_MAX_MAPS maps.
+    // Needs at least FORM_MIN_MAPS maps or it's null (shown as "-"). Between the two, it averages however many maps exist.
     // History entries are tagged with the matchId that added them, so deleting a match can cleanly undo its effect.
+    const FORM_MIN_MAPS = 3, FORM_MAX_MAPS = 10;
     function computeForm(history) {
-      if (!Array.isArray(history) || history.length < 5) return null;
-      const last5 = history.slice(-5);
-      return Math.round((last5.reduce((s,e)=>s+e.rating,0)/5)*100)/100;
+      if (!Array.isArray(history) || history.length < FORM_MIN_MAPS) return null;
+      const recent = history.slice(-FORM_MAX_MAPS);
+      return Math.round((recent.reduce((s,e)=>s+e.rating,0)/recent.length)*100)/100;
     }
  
     // Game icons (custom, not the official Valve logos). White stroke for the accent-coloured logo tile.
@@ -643,6 +645,7 @@
       document.getElementById('gameSwitcher').classList.toggle('visible', isAdmin);
       document.getElementById('addCsPlayerBtn').style.display = isAdmin ? '' : 'none';
       document.getElementById('csActionsTh').style.display = isAdmin ? '' : 'none';
+      document.getElementById('recalcFormBtn').style.display = isAdmin ? '' : 'none';
       if (csPlayersLoaded) renderCsTable();
       if (!isAdmin && isDota) switchGame(false);
     }
@@ -829,6 +832,28 @@
       }
     });
  
+    /* ═══ CS: ONE-TIME FORM RECALCULATION (admin) ═══
+       Rewrites the stored `form` of every player from their ratingHistory using the current computeForm().
+       Only touches players whose stored value differs, so it is safe to run again. Remove this block and the
+       #recalcFormBtn button once the migration has been run. */
+    document.getElementById('recalcFormBtn').addEventListener('click', async () => {
+      if (!isAdmin) return;
+      const btn = document.getElementById('recalcFormBtn');
+      const changes = allCsPlayers.filter(p => computeForm(p.ratingHistory) !== (p.form ?? null));
+      if (!changes.length) { alert('Форма всіх гравців уже актуальна.'); return; }
+      if (!confirm('Оновити форму для ' + changes.length + ' гравців за новою формулою?')) return;
+      btn.disabled = true; btn.textContent = 'Оновлення...';
+      let ok = 0, fail = 0;
+      await Promise.all(changes.map(async p => {
+        const f = computeForm(p.ratingHistory);
+        try { await updateDoc(doc(db, 'players', p._id), { form: f }); p.form = f; ok++; }
+        catch (e) { console.error('Form recalc failed', p.nickname, e); fail++; }
+      }));
+      btn.disabled = false; btn.textContent = 'Перерахувати форму';
+      renderCsTable();
+      alert('Оновлено: ' + ok + (fail ? ', помилок: ' + fail + ' (натисніть ще раз, щоб повторити)' : ''));
+    });
+
     /* ═══ DOTA PLAYERS ═══ */
     async function loadDotaPlayers() {
       const tbody = document.getElementById('dotaTbody');
