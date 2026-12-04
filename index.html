@@ -16,7 +16,7 @@
       --accent: var(--teal); --accent-light: var(--teal-light);
     }
     body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
- 
+
     header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; transition: border-color 0.3s; }
     body.dota-mode header { border-bottom-color: var(--dota-red); }
     .header-left { display: flex; align-items: center; gap: 16px; }
@@ -40,7 +40,7 @@
     .admin-pill { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; letter-spacing: 0.4px; transition: background 0.3s; }
     .logout-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: var(--radius-md); cursor: pointer; transition: background 0.15s, color 0.15s; }
     .logout-btn:hover { background: #fdeee9; color: var(--coral); border-color: var(--coral); }
- 
+
     body.dota-mode { --accent: var(--dota-red); --accent-light: var(--dota-red-light); }
     body.dota-mode .elo-value { color: var(--dota-red); }
     body.dota-mode .avatar { background: var(--dota-red-light); color: var(--dota-red); }
@@ -48,7 +48,7 @@
     body.dota-mode .spinner { border-top-color: var(--dota-red); }
     body.dota-mode .winrate-bar-fill { background: var(--dota-red); }
     body.dota-mode .wins-text { color: var(--dota-red); }
- 
+
     #loginScreen { display: none; min-height: 100vh; align-items: center; justify-content: center; background: var(--bg); }
     #loginScreen.visible { display: flex; }
     .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 40px 36px; width: 100%; max-width: 380px; box-shadow: 0 4px 24px rgba(0,0,0,0.07); }
@@ -66,7 +66,7 @@
     .login-back { text-align: center; margin-top: 16px; }
     .login-back a { font-size: 13px; color: var(--muted); cursor: pointer; text-decoration: underline; }
     .login-back a:hover { color: var(--teal); }
- 
+
     #appShell { display: none; }
     #appShell.visible { display: block; }
     #csSection { display: block; } #dotaSection { display: none; }
@@ -75,7 +75,7 @@
     main { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
     .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
     .page-title { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
- 
+
     .btn { display: inline-flex; align-items: center; gap: 6px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: opacity 0.15s, background 0.15s; }
     .btn:disabled { opacity: 0.38; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #fff; }
@@ -84,7 +84,7 @@
     .btn-cancel:hover:not(:disabled) { background: var(--bg); }
     .btn-sm { padding: 6px 12px; font-size: 13px; }
     .btn-danger { background: var(--coral); color: #fff; }
- 
+
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     thead tr { background: var(--bg); border-bottom: 1px solid var(--border); }
@@ -115,7 +115,7 @@
     .state-row td { text-align: center; padding: 60px 16px; color: var(--muted); }
     .spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 12px; }
     @keyframes spin { to { transform: rotate(360deg); } }
- 
+
     /* ── Match cards ── */
     .matches-empty { text-align: center; padding: 80px 24px; color: var(--muted); }
     .matches-empty-icon { font-size: 48px; margin-bottom: 16px; }
@@ -130,6 +130,10 @@
     .score-badge { font-size: 13px; font-weight: 700; color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: 4px 12px; border-radius: 99px; }
     .add-result-btn { font-size: 12px; font-weight: 700; color: var(--teal); background: var(--teal-light); border: 1px solid var(--teal); padding: 4px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
     .add-result-btn:hover { opacity: 0.8; }
+    .tg-btn { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; color: var(--teal); background: var(--teal-light); border: 1px solid var(--teal); padding: 4px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
+    .tg-btn:hover { opacity: 0.8; }
+    .tg-btn.sent { color: var(--muted); background: var(--bg); border-color: var(--border); }
+    .confirm-text { font-size: 14px; color: var(--muted); margin: -12px 0 16px; line-height: 1.4; }
     .match-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .match-team-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
     .match-team-label.ta { color: var(--teal); } .match-team-label.tb { color: var(--amber); }
@@ -138,7 +142,7 @@
     .match-player-row { font-size: 13px; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); gap: 8px; }
     .match-player-row:last-child { border-bottom: none; }
     .match-player-stats { display: flex; gap: 10px; color: var(--muted); font-size: 12px; flex-shrink: 0; }
- 
+
     /* ── Trash / confirm ── */
     .trash-btn { background: none; border: 1px solid var(--border); cursor: pointer; color: var(--muted); padding: 0; border-radius: 8px; width: 34px; height: 34px; transition: color 0.15s, background 0.15s, border-color 0.15s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .trash-btn:hover { color: var(--coral); background: #fdeee9; border-color: var(--coral); }
@@ -149,7 +153,7 @@
     .confirm-overlay.open .confirm-modal { transform: scale(1); }
     .confirm-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; margin-bottom: 24px; }
     .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
- 
+
     /* ── Match creation modal ── */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; justify-content: center; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
     .modal-overlay.open { opacity: 1; pointer-events: all; }
@@ -162,7 +166,7 @@
     .modal-body { flex: 1; overflow-y: auto; padding: 20px 24px; min-height: 0; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); flex-shrink: 0; }
     .modal-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 10px; }
- 
+
     /* Match creation step 1 */
     .select-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .select-col { display: flex; flex-direction: column; min-width: 0; min-height: 420px; }
@@ -194,7 +198,7 @@
     .selected-item-meta { font-size: 11px; color: var(--muted); display: flex; gap: 6px; flex-shrink: 0; }
     .remove-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 4px; border-radius: 4px; transition: color 0.15s, background 0.15s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .remove-btn:hover { color: var(--coral); background: #fdeee9; }
- 
+
     /* Teams step */
     .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .team-block { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
@@ -215,23 +219,23 @@
     .swap-btn.selected { background: var(--amber); border-color: var(--amber); color: #fff; }
     .swap-btn.target { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
     .swap-btn:disabled { opacity: 0.25; cursor: not-allowed; }
- 
+
     /* ── Result modal ── */
     .result-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; justify-content: center; z-index: 250; opacity: 0; pointer-events: none; transition: opacity 0.22s; }
     .result-modal-overlay.open { opacity: 1; pointer-events: all; }
     .result-modal { background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; width: 100%; max-width: 960px; max-height: 92vh; display: flex; flex-direction: column; transform: translateY(32px); transition: transform 0.26s cubic-bezier(0.32,0.72,0,1); overflow: hidden; }
     .result-modal-overlay.open .result-modal { transform: translateY(0); }
- 
+
     /* Map tabs */
     .map-tabs-bar { display: flex; align-items: center; gap: 8px; padding: 16px 24px 0; border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; }
     .map-tab { padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--muted); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
     .map-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
     .map-tab-actions { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; padding-bottom: 8px; }
- 
+
     /* Map content */
     .map-content { display: none; }
     .map-content.active { display: block; }
- 
+
     /* Map header: selector + score */
     .map-header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; background: var(--bg); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
     .map-selector { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); font-family: 'DM Sans', sans-serif; font-size: 14px; background: var(--surface); color: var(--text); outline: none; cursor: pointer; }
@@ -244,7 +248,7 @@
     .score-winner-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
     .score-winner-badge.a { background: var(--teal-light); color: var(--teal); }
     .score-winner-badge.b { background: #fff8ec; color: var(--amber); }
- 
+
     /* Player stats table inside result modal */
     .stats-section { padding: 16px 24px; }
     .stats-team-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; margin-top: 16px; }
@@ -269,19 +273,19 @@
     .result-score .rscore { color: var(--muted); } .result-score .rscore.win { color: var(--teal); }
     .result-winner { font-size: 13px; font-weight: 600; color: var(--muted); }
     .result-head .btn-sm { margin-left: auto; }
- 
+
     /* CS player add/edit */
     .icon-btn { background: none; border: 1px solid var(--border); cursor: pointer; color: var(--muted); padding: 0; border-radius: 8px; width: 34px; height: 34px; transition: color 0.15s, background 0.15s, border-color 0.15s; display: inline-flex; align-items: center; justify-content: center; }
     .icon-btn:hover { color: var(--accent); background: var(--accent-light); border-color: var(--accent); }
     .icon-btn svg { display: block; pointer-events: none; width: 16px; height: 16px; }
     .field-error { font-size: 12px; color: var(--coral); margin-top: 6px; min-height: 16px; }
- 
+
     /* Dota empty */
     .dota-empty { text-align: center; padding: 80px 24px; color: var(--muted); }
     .dota-empty-icon { font-size: 48px; margin-bottom: 16px; }
     .dota-empty-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
     .dota-empty-sub { font-size: 14px; }
- 
+
     @media (max-width: 640px) {
       .hide-mobile { display: none; }
       th, td { padding: 10px 8px; }
@@ -304,7 +308,7 @@
   </style>
 </head>
 <body>
- 
+
   <!-- Login -->
   <div id="loginScreen">
     <div class="login-card">
@@ -318,7 +322,7 @@
       <div class="login-back"><a id="backToApp">&#x2190; Повернутись до застосунку</a></div>
     </div>
   </div>
- 
+
   <!-- App -->
   <div id="appShell">
     <header>
@@ -349,12 +353,12 @@
         </div>
       </nav>
     </header>
- 
+
     <main>
       <div id="csSection">
         <!-- CS Players -->
         <div class="page active" id="page-cs-players">
-          <div class="page-header"><h1 class="page-title">Таблиця гравців</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="addCsPlayerBtn" style="display:none">+ Додати гравця</button></div></div>
+          <div class="page-header"><h1 class="page-title">Таблиця гравців</h1><button class="btn btn-primary" id="addCsPlayerBtn" style="display:none">+ Додати гравця</button></div>
           <div class="table-wrap">
             <table>
               <thead><tr>
@@ -380,7 +384,7 @@
           <div id="matchesList"></div>
         </div>
       </div>
- 
+
       <div id="dotaSection">
         <!-- Dota Players -->
         <div class="page active" id="page-dota-players">
@@ -411,7 +415,7 @@
       </div>
     </main>
   </div>
- 
+
   <!-- Confirm delete -->
   <div class="confirm-overlay" id="confirmOverlay">
     <div class="confirm-modal">
@@ -422,7 +426,20 @@
       </div>
     </div>
   </div>
- 
+
+  <!-- Send result to Telegram: confirmation -->
+  <div class="confirm-overlay" id="tgConfirmOverlay">
+    <div class="confirm-modal">
+      <div class="confirm-title">Надіслати в Telegram?</div>
+      <div class="confirm-text" id="tgConfirmText"></div>
+      <div class="field-error" id="tgConfirmError"></div>
+      <div class="confirm-actions">
+        <button class="btn btn-cancel" id="tgCancelBtn">Скасувати</button>
+        <button class="btn btn-primary" id="tgSendBtn">Надіслати</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Match creation modal -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal">
@@ -462,7 +479,7 @@
       </div>
     </div>
   </div>
- 
+
   <!-- Dota match creation modal -->
   <div class="modal-overlay" id="dotaModalOverlay">
     <div class="modal">
@@ -502,7 +519,7 @@
       </div>
     </div>
   </div>
- 
+
   <!-- Result modal -->
   <div class="result-modal-overlay" id="resultModalOverlay">
     <div class="result-modal">
@@ -526,7 +543,7 @@
       </div>
     </div>
   </div>
- 
+
   <!-- CS: add / edit player modal -->
   <div class="modal-overlay" id="csPlayerOverlay">
     <div class="modal" style="max-width:480px">
@@ -543,7 +560,7 @@
       </div>
     </div>
   </div>
- 
+
   <!-- Dota: add player modal -->
   <div class="modal-overlay" id="dotaPlayerOverlay">
     <div class="modal" style="max-width:480px">
@@ -561,14 +578,14 @@
       </div>
     </div>
   </div>
- 
+
   <script type="module">
     import { initializeApp }  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc, query, orderBy }
                               from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
                               from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
- 
+
     const firebaseConfig = {
       apiKey: "AIzaSyAnl2eDvVhtOW7OpqPY_6OB9tx83qEl2f0",
       authDomain: "cs-elo-tracker.firebaseapp.com",
@@ -580,7 +597,7 @@
     const app = initializeApp(firebaseConfig);
     const db  = getFirestore(app);
     const auth = getAuth(app);
- 
+
     const MAP_POOL = ['Dust 2','Mirage','Inferno','Nuke','Overpass','Ancient','Anubis'];
     // ranks: 1->+5, 2->+4, 3->+3, 4->+2, 5->+1, 6->-1, 7->-2, 8->-3, 9->-4, 10->-5
     const RATING_MAP = [5,4,3,2,1,-1,-2,-3,-4,-5];
@@ -603,21 +620,19 @@
       }));
       return m;
     }
- 
-    // Form = average of a player's most recent recorded map ratings, using up to the last FORM_MAX_MAPS maps.
-    // Needs at least FORM_MIN_MAPS maps or it's null (shown as "-"). Between the two, it averages however many maps exist.
+
+    // Form = average of a player's last 5 recorded map ratings. Needs at least 5 or it's null (shown as "-").
     // History entries are tagged with the matchId that added them, so deleting a match can cleanly undo its effect.
-    const FORM_MIN_MAPS = 3, FORM_MAX_MAPS = 10;
     function computeForm(history) {
-      if (!Array.isArray(history) || history.length < FORM_MIN_MAPS) return null;
-      const recent = history.slice(-FORM_MAX_MAPS);
-      return Math.round((recent.reduce((s,e)=>s+e.rating,0)/recent.length)*100)/100;
+      if (!Array.isArray(history) || history.length < 5) return null;
+      const last5 = history.slice(-5);
+      return Math.round((last5.reduce((s,e)=>s+e.rating,0)/5)*100)/100;
     }
- 
+
     // Game icons (custom, not the official Valve logos). White stroke for the accent-coloured logo tile.
     const ICON_CS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" style="display:block"><circle cx="12" cy="12" r="7"/><line x1="12" y1="1" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="23"/><line x1="1" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="23" y2="12"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/></svg>';
     const ICON_DOTA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>';
- 
+
     let allCsPlayers = [], allDotaPlayers = [];
     let selectedPlayers = [], teamA = [], teamB = [];
     let swapSource = null;
@@ -626,13 +641,13 @@
     let dotaSortCol = 'mmr', dotaSortDir = 'desc';
     let isAdmin = false, isDota = false;
     let csPlayersLoaded = false;
- 
+
     // Result modal state
     let currentResultMatch = null; // { matchData, matchId, isLocal }
     let mapCount = 1;
     let mapResults = [];
     let activeMapIdx = 0;
- 
+
     /* ═══ AUTH ═══ */
     onAuthStateChanged(auth, user => {
       isAdmin = !!user;
@@ -679,7 +694,7 @@
       document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); });
     });
     document.getElementById('logoutBtn').addEventListener('click', async () => { await signOut(auth); updateAdminUI(); });
- 
+
     /* ═══ GAME SWITCHER ═══ */
     document.getElementById('switchTrack').addEventListener('click', () => { if (isAdmin) switchGame(!isDota); });
     function switchGame(toDota) {
@@ -706,7 +721,7 @@
         document.querySelector('[data-page="cs-players"]').classList.add('active');
       }
     }
- 
+
     /* ═══ NAV ═══ */
     document.querySelectorAll('.nav-link[data-page]').forEach(link => {
       link.addEventListener('click', e => {
@@ -722,7 +737,7 @@
         if (page === 'dota-matches') renderDotaMatches();
       });
     });
- 
+
     /* ═══ CS PLAYERS ═══ */
     async function loadCsPlayers() {
       try {
@@ -759,7 +774,7 @@
         renderCsTable();
       });
     });
- 
+
     /* ═══ CS: ADD / EDIT PLAYER ═══ */
     let csPlayerMode = 'add', csPlayerEditId = null, csPlayerSaving = false;
     const nickKey = v => String(v||'').trim().toLowerCase();
@@ -830,7 +845,7 @@
         if (failed) document.getElementById('csPlayerError').textContent = 'Не вдалося зберегти. Спробуйте ще раз.';
       }
     });
-    
+
     /* ═══ DOTA PLAYERS ═══ */
     async function loadDotaPlayers() {
       const tbody = document.getElementById('dotaTbody');
@@ -850,7 +865,7 @@
       document.querySelectorAll('th[data-table="dota"]').forEach(th=>{th.classList.toggle('sorted',th.dataset.col===dotaSortCol);th.querySelector('.sort-arrow').innerHTML=th.dataset.col===dotaSortCol?(dotaSortDir==='asc'?'&#x2191;':'&#x2193;'):'&#x21D5;';});
     }
     document.querySelectorAll('th[data-table="dota"]').forEach(th=>{th.addEventListener('click',()=>{const col=th.dataset.col;if(dotaSortCol===col)dotaSortDir=dotaSortDir==='asc'?'desc':'asc';else{dotaSortCol=col;dotaSortDir=col==='nickname'?'asc':'desc';}renderDotaTable();});});
- 
+
     /* ═══ DOTA ADD PLAYER ═══ */
     let dotaPlayerMode='add', dotaPlayerEditId=null, dotaPlayerSaving=false;
     function checkDotaPlayerBtn(){
@@ -920,12 +935,12 @@
         if(failed) document.getElementById('dotaPlayerError').textContent='Не вдалося зберегти. Спробуйте ще раз.';
       }
     });
- 
+
     /* ═══ DOTA MATCH CREATION ═══ */
     function avgMmr(team){ return team.length?Math.round(team.reduce((s,p)=>s+p.mmr,0)/team.length):0; }
- 
+
     window.switchDotaMobileTab=function(tab){ const isPool=tab==='pool'; document.getElementById('dotaTabPool').classList.toggle('active',isPool); document.getElementById('dotaTabSelected').classList.toggle('active',!isPool); document.getElementById('dotaColPool').classList.toggle('tab-visible',isPool); document.getElementById('dotaColSelected').classList.toggle('tab-visible',!isPool); };
- 
+
     function openDotaModal(){
       dotaSelectedPlayers=[]; dotaSwapSource=null; dotaTeamA=[]; dotaTeamB=[];
       showDotaStep('select');
@@ -946,7 +961,7 @@
     document.getElementById('dotaModalCloseBtn').addEventListener('click', closeDotaModal);
     document.getElementById('dotaCancelBtn').addEventListener('click', closeDotaModal);
     document.getElementById('dotaModalOverlay').addEventListener('click', e=>{ if(e.target===document.getElementById('dotaModalOverlay')) closeDotaModal(); });
- 
+
     document.getElementById('dotaSearchInput').addEventListener('input', e=>renderDotaPool(e.target.value.trim().toLowerCase()));
     function renderDotaPool(q){
       const full=dotaSelectedPlayers.length===10;
@@ -967,7 +982,7 @@
       list.querySelectorAll('.remove-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ dotaSelectedPlayers=dotaSelectedPlayers.filter(p=>p.nickname!==btn.dataset.nick); syncDotaModalState(); }); });
     }
     function syncDotaModalState(){ renderDotaPool(document.getElementById('dotaSearchInput').value.trim().toLowerCase()); renderDotaSelected(); }
- 
+
     document.getElementById('dotaConfirmBtn').addEventListener('click',()=>{ balanceDotaTeams(); dotaSwapSource=null; showDotaStep('teams'); renderDotaTeams(); });
     document.getElementById('dotaBackBtn').addEventListener('click',()=>{ dotaSwapSource=null; showDotaStep('select'); });
     // Split the 10 players into two teams of 5 with the smallest possible gap in
@@ -987,7 +1002,7 @@
       dotaTeamA=[]; dotaTeamB=[];
       for(let i=0;i<10;i++) (bestMask&(1<<i) ? dotaTeamA : dotaTeamB).push(players[i]);
     }
- 
+
     function renderDotaTeams(){ document.getElementById('dotaTeamsGrid').innerHTML=renderDotaTeamBlock('A',dotaTeamA)+renderDotaTeamBlock('B',dotaTeamB); attachDotaSwapListeners(); }
     function renderDotaTeamBlock(letter,team){
       const cls=letter==='A'?'team-a':'team-b', label=letter==='A'?'Команда A':'Команда B';
@@ -999,7 +1014,7 @@
         btn.addEventListener('click',()=>{ const nick=btn.dataset.nick,team=btn.dataset.team,player=(team==='A'?dotaTeamA:dotaTeamB).find(p=>p.nickname===nick); if(!dotaSwapSource){dotaSwapSource={player,team};}else if(dotaSwapSource.player.nickname===nick){dotaSwapSource=null;}else if(dotaSwapSource.team!==team){const src=dotaSwapSource.team==='A'?dotaTeamA:dotaTeamB,dst=team==='A'?dotaTeamA:dotaTeamB,si=src.findIndex(p=>p.nickname===dotaSwapSource.player.nickname),di=dst.findIndex(p=>p.nickname===nick);[src[si],dst[di]]=[dst[di],src[si]];dotaSwapSource=null;}renderDotaTeams(); });
       });
     }
- 
+
     document.getElementById('dotaSaveMatchBtn').addEventListener('click', async ()=>{
       const pack=p=>({nickname:p.nickname,mmr:p.mmr});
       const matchData={ teamA: dotaTeamA.map(pack), teamB: dotaTeamB.map(pack), createdAt:new Date(), finished:false };
@@ -1013,7 +1028,7 @@
       document.getElementById('page-dota-matches').classList.add('active');
       renderDotaMatches();
     });
- 
+
     async function renderDotaMatches(){
       const container=document.getElementById('dotaMatchesList');
       container.innerHTML='<div style="text-align:center;padding:40px"><div class="spinner" style="display:inline-block"></div></div>';
@@ -1033,7 +1048,7 @@
           '</div></div>';
       }).join('');
     }
- 
+
     /* ═══ MOBILE TAB ═══ */
     window.switchMobileTab = function(tab) {
       const isPool = tab==='pool';
@@ -1042,7 +1057,7 @@
       document.getElementById('colPool').classList.toggle('tab-visible',isPool);
       document.getElementById('colSelected').classList.toggle('tab-visible',!isPool);
     };
- 
+
     /* ═══ MATCH CREATION MODAL ═══ */
     function openModal() {
       selectedPlayers=[]; swapSource=null; teamA=[]; teamB=[];
@@ -1064,7 +1079,7 @@
       document.getElementById('footerSelect').style.display = step==='select'?'contents':'none';
       document.getElementById('footerTeams').style.display  = step==='teams'?'flex':'none';
     }
- 
+
     /* Pool */
     document.getElementById('searchInput').addEventListener('input', e => renderPool(e.target.value.trim().toLowerCase()));
     function renderPool(q) {
@@ -1092,7 +1107,7 @@
       list.querySelectorAll('.remove-btn').forEach(btn => { btn.addEventListener('click',()=>{ selectedPlayers=selectedPlayers.filter(p=>p.nickname!==btn.dataset.nick); syncModalState(); }); });
     }
     function syncModalState() { renderPool(document.getElementById('searchInput').value.trim().toLowerCase()); renderSelected(); }
- 
+
     /* Balance */
     document.getElementById('confirmBtn').addEventListener('click',()=>{ balanceTeams(); swapSource=null; showStep('teams'); renderTeams(); });
     document.getElementById('backBtn').addEventListener('click',()=>{ swapSource=null; showStep('select'); });
@@ -1120,7 +1135,7 @@
       teamA=[]; teamB=[];
       players.forEach((p,i)=>{ (bestSet.has(i)?teamA:teamB).push(p); });
     }
- 
+
     /* Teams */
     function avgElo(team) { return team.length?Math.round(team.reduce((s,p)=>s+p.elo,0)/team.length):0; }
     // Weighted Elo = Elo * form (no form yet counts as 1.00) — the same value the balancer uses.
@@ -1138,7 +1153,7 @@
         btn.addEventListener('click',()=>{ const nick=btn.dataset.nick,team=btn.dataset.team,player=(team==='A'?teamA:teamB).find(p=>p.nickname===nick); if(!swapSource){swapSource={player,team};}else if(swapSource.player.nickname===nick){swapSource=null;}else if(swapSource.team!==team){const src=swapSource.team==='A'?teamA:teamB,dst=team==='A'?teamA:teamB,si=src.findIndex(p=>p.nickname===swapSource.player.nickname),di=dst.findIndex(p=>p.nickname===nick);[src[si],dst[di]]=[dst[di],src[si]];swapSource=null;}renderTeams(); });
       });
     }
- 
+
     /* Save match */
     document.getElementById('saveMatchBtn').addEventListener('click', async () => {
       const matchData = {
@@ -1161,11 +1176,11 @@
       document.getElementById('page-cs-matches').classList.add('active');
       renderMatches();
     });
- 
+
     /* ═══ LOCAL STORAGE ═══ */
     function getLocalMatches() { try { return JSON.parse(localStorage.getItem(LS_KEY)||'[]'); } catch { return []; } }
     function saveLocalMatches(arr) { localStorage.setItem(LS_KEY,JSON.stringify(arr)); }
- 
+
     /* ═══ DELETE MATCH (local for guests, shared for admin) ═══ */
     let pendingDeleteId=null, pendingDeleteLocal=false;
     function closeConfirm(){ pendingDeleteId=null; pendingDeleteLocal=false; document.getElementById('confirmOverlay').classList.remove('open'); }
@@ -1183,7 +1198,7 @@
       renderMatches();
     });
     function attachTrashListeners() { document.querySelectorAll('.trash-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ pendingDeleteId=btn.dataset.id; pendingDeleteLocal=btn.dataset.local==='1'; document.getElementById('confirmOverlay').classList.add('open'); }); }); }
- 
+
     // Delete a shared (Firestore) match. If it was finished, undo the exact Elo/games/wins/losses it added.
     async function deleteSharedMatch(matchId) {
       const match=_matchCache[matchId];
@@ -1215,7 +1230,7 @@
       delete _matchCache[matchId];
       renderCsTable();
     }
- 
+
     /* ═══ RESULT MODAL ═══ */
     function attachResultBtnListeners() {
       document.querySelectorAll('.add-result-btn').forEach(btn => {
@@ -1234,10 +1249,10 @@
         });
       });
     }
- 
+
     // Cache match data when rendering so result modal can access it
     const _matchCache = {};
- 
+
     /* ═══ RENDER MATCHES ═══ */
     async function renderMatches() {
       const container=document.getElementById('matchesList');
@@ -1249,18 +1264,18 @@
       } catch(e) { console.error(e); }
       const localMatches=getLocalMatches().map(m=>{ syncMatchNicknames(m); return {...m,createdAt:{toDate:()=>new Date(m.createdAt)},local:true}; });
       const allMatches=[...localMatches,...dbMatches];
- 
+
       if(!allMatches.length) {
         container.innerHTML='<div class="matches-empty"><div class="matches-empty-icon">&#127918;</div><div class="matches-empty-title">Матчів ще немає</div><div class="matches-empty-sub">Створіть перший матч, натиснувши кнопку вище</div></div>';
         return;
       }
- 
+
       const teamRows=(team,finished)=>(team||[]).map(p=>{
         let extra='';
         if(finished&&p.eloChange!=null) extra=' <span style="font-size:11px;color:'+(p.eloChange>=0?'var(--teal)':'var(--coral)')+'">('+(p.eloChange>=0?'+':'')+p.eloChange+')</span>';
         return '<div class="match-player-row"><span>'+p.nickname+'</span><span class="match-player-stats"><span>'+p.elo+' elo'+extra+'</span></span></div>';
       }).join('');
- 
+
       let dbIdx=dbMatches.length;
       container.innerHTML=allMatches.map(match=>{
         const date=match.createdAt?.toDate?match.createdAt.toDate():new Date();
@@ -1273,7 +1288,9 @@
           const maps=match.maps||[];
           const tA=maps.filter(m=>m.winner==='A').length, tB=maps.filter(m=>m.winner==='B').length;
           const det=maps.map(m=>m.map+' - '+m.scoreA+':'+m.scoreB).join('; ');
-          statusHtml='<span class="score-badge">'+tA+'-'+tB+' ('+det+')</span>';
+          const sentTg=!!match.telegramSentAt;
+          const tgBtn=(isAdmin&&!isLocal)?'<button class="tg-btn'+(sentTg?' sent':'')+'" data-id="'+match.id+'" data-sent="'+(sentTg?'1':'0')+'">'+(sentTg?'Надіслано в ТГ &#10003;':'Надіслати в ТГ')+'</button>':'';
+          statusHtml='<span class="score-badge">'+tA+'-'+tB+' ('+det+')</span>'+tgBtn;
         } else if(isAdmin||isLocal){
           statusHtml='<button class="add-result-btn" data-id="'+match.id+'" data-local="'+(isLocal?'1':'0')+'">+ Додати результат</button>';
         }
@@ -1288,8 +1305,9 @@
       }).join('');
       attachTrashListeners();
       attachResultBtnListeners();
+      attachTgBtnListeners();
     }
- 
+
     /* ── Result modal open ── */
     function openResultModal({matchData, matchId, isLocal}) {
       currentResultMatch = {matchData, matchId, isLocal};
@@ -1300,17 +1318,17 @@
       document.getElementById('resultModalOverlay').classList.add('open');
       document.body.style.overflow='hidden';
     }
- 
+
     function closeResultModal() {
       document.getElementById('resultModalOverlay').classList.remove('open');
       document.body.style.overflow='';
       currentResultMatch=null;
     }
- 
+
     document.getElementById('resultCloseBtn').addEventListener('click', closeResultModal);
     document.getElementById('resultCancelBtn').addEventListener('click', closeResultModal);
     document.getElementById('resultModalOverlay').addEventListener('click', e=>{ if(e.target===document.getElementById('resultModalOverlay')) closeResultModal(); });
- 
+
     document.getElementById('addMapBtn').addEventListener('click', () => {
       if(mapCount>=7) return;
       mapCount++;
@@ -1325,9 +1343,9 @@
       mapResults.pop();
       buildResultModal();
     });
- 
+
     const norm = s => String(s == null ? '' : s).trim().toLowerCase();
- 
+
     // Map an uploaded results file onto this match's Команда A / Команда B
     function processResult(json) {
       const {matchData} = currentResultMatch;
@@ -1348,7 +1366,7 @@
       const unmatched = allApp.filter(p => !byNick[norm(p.nickname)]).map(p => p.nickname);
       return { map: json.map || '', scoreA, scoreB, winner, statsByNick: byNick, unmatched, gA, gB };
     }
- 
+
     function readResultFile(file, i) {
       const fr = new FileReader();
       fr.onload = () => {
@@ -1359,7 +1377,7 @@
       };
       fr.readAsText(file);
     }
- 
+
     function uploadZoneHTML(i) {
       return '<div class="upload-zone" id="dropZone'+i+'">'+
         '<input type="file" accept="application/json,.json" id="fileInput'+i+'" style="display:none">'+
@@ -1369,7 +1387,7 @@
         '<button class="btn btn-primary" id="browseBtn'+i+'">Обрати файл</button>'+
         '</div>';
     }
- 
+
     function statsTableHTML(label, cls, players, res) {
       const rows = (players || []).map(p => {
         const s = res.statsByNick[norm(p.nickname)];
@@ -1381,7 +1399,7 @@
       return '<div class="stats-team-title '+cls+'">'+label+'</div>'+
         '<table class="stats-table"><thead><tr><th>Гравець</th><th>K</th><th>D</th><th>ADR</th><th>KAST</th><th>Rating</th></tr></thead><tbody>'+rows+'</tbody></table>';
     }
- 
+
     function resultViewHTML(res, matchData, i) {
       const wA = res.winner === 'A', wB = res.winner === 'B';
       const warn = res.unmatched.length
@@ -1398,7 +1416,7 @@
           statsTableHTML('Команда B','tb',matchData.teamB,res)+
         '</div>';
     }
- 
+
     function wireMapUploads(i) {
       const input = document.getElementById('fileInput'+i);
       const browse = document.getElementById('browseBtn'+i);
@@ -1414,7 +1432,7 @@
       }
       if (replace) replace.addEventListener('click', () => { mapResults[i] = null; buildResultModal(); });
     }
- 
+
     function buildResultModal() {
       const {matchData} = currentResultMatch;
       const bar = document.getElementById('mapTabsBar');
@@ -1433,7 +1451,7 @@
       wireMapUploads(i);
       checkSaveBtn();
     }
- 
+
     function checkSaveBtn() {
       let ok = mapCount > 0;
       for (let i = 0; i < mapCount; i++) {
@@ -1442,7 +1460,7 @@
       }
       document.getElementById('resultSaveBtn').disabled = !ok;
     }
- 
+
     /* ── Save result ── */
     document.getElementById('resultSaveBtn').addEventListener('click', async () => {
       const {matchData, matchId, isLocal} = currentResultMatch;
@@ -1454,7 +1472,7 @@
         const mp=p=>({...p, kills:stat(p.nickname).kills, deaths:stat(p.nickname).deaths, adr:stat(p.nickname).adr, rating:stat(p.nickname).rating, kast:stat(p.nickname).kast});
         maps.push({map:r.map, scoreA:r.scoreA, scoreB:r.scoreB, winner:r.winner, playersA:(matchData.teamA||[]).map(mp), playersB:(matchData.teamB||[]).map(mp)});
       }
- 
+
       // Ratings this match adds to each player's form history — one entry per map they played
       const ratingsAdded={};
       {
@@ -1467,18 +1485,18 @@
           });
         });
       }
- 
+
       // Calculate Elo changes per player across all maps
       const eloDeltas={};
       const allPlayers=[...(matchData.teamA||[]),...(matchData.teamB||[])];
       allPlayers.forEach(p=>{ eloDeltas[p.nickname]=0; });
- 
+
       maps.forEach(map=>{
         const allWithRating=[...map.playersA,...map.playersB].map(p=>({nickname:p.nickname,rating:parseFloat(p.rating)||0}));
         allWithRating.sort((a,b)=>b.rating-a.rating);
         const ratingBonus={};
         allWithRating.forEach((p,i)=>{ ratingBonus[p.nickname]=RATING_MAP[i]??0; });
- 
+
         map.playersA.forEach(p=>{
           const base=map.winner==='A'?25:-25;
           eloDeltas[p.nickname]+=(base+ratingBonus[p.nickname]);
@@ -1488,7 +1506,7 @@
           eloDeltas[p.nickname]+=(base+ratingBonus[p.nickname]);
         });
       });
- 
+
       // Calculate games/wins/losses per player per map
       const gamesAdded={}, winsAdded={}, lossesAdded={};
       allPlayers.forEach(p=>{ gamesAdded[p.nickname]=0; winsAdded[p.nickname]=0; lossesAdded[p.nickname]=0; });
@@ -1496,11 +1514,11 @@
         map.playersA.forEach(p=>{ gamesAdded[p.nickname]++; if(map.winner==='A') winsAdded[p.nickname]++; else lossesAdded[p.nickname]++; });
         map.playersB.forEach(p=>{ gamesAdded[p.nickname]++; if(map.winner==='B') winsAdded[p.nickname]++; else lossesAdded[p.nickname]++; });
       });
- 
+
       // Build updated teamA/teamB with new elo and eloChange
       const updTeamA=(matchData.teamA||[]).map(p=>({...p, eloChange:eloDeltas[p.nickname], elo:p.elo+eloDeltas[p.nickname]}));
       const updTeamB=(matchData.teamB||[]).map(p=>({...p, eloChange:eloDeltas[p.nickname], elo:p.elo+eloDeltas[p.nickname]}));
- 
+
       if(isLocal) {
         const localList=getLocalMatches();
         const idx=localList.findIndex(m=>m.id===matchId);
@@ -1512,7 +1530,7 @@
         try {
           await updateDoc(doc(db,'matches',matchId),{ finished:true, maps, teamA:updTeamA, teamB:updTeamB });
         } catch(e) { console.error('Match update failed',e); }
- 
+
         const updatePromises=allPlayers.map(async p=>{
           const dbPlayer=findCsPlayer(p);
           if(!dbPlayer||!dbPlayer._id) return;
@@ -1533,11 +1551,121 @@
         await Promise.all(updatePromises);
         renderCsTable();
       }
- 
+
       closeResultModal();
       renderMatches();
     });
- 
+
+    /* ═══ TELEGRAM: SEND RESULT ═══ */
+    // Funny headlines. One of each list is picked at random every time a result is sent — add more lines freely.
+    const TG_BEST_COPIES = [
+      'Наївся гівна',
+      'Поцілований Богом',
+      'Зробив секс',
+      'Найсильніший гейський гей зі всіх геїв',
+      'Видав пропістонів'
+    ];
+    const TG_WORST_COPIES = [
+      'Варто потренуватися',
+      'Сидів в іншій кімнаті',
+      'Тренувався грати ногами',
+      'Виїбав жопою',
+      'Грав з виключеним монітором'
+    ];
+    const pickRandom = arr => arr[Math.floor(Math.random()*arr.length)];
+
+    // Average rating (and ADR, used only to break ties) of every player across all maps of the match
+    function matchPlayerAverages(match) {
+      const nameByKey = {};
+      [...(match.teamA||[]),...(match.teamB||[])].forEach(p => { nameByKey[p.playerId || p.nickname] = p.nickname; });
+      const acc = {};
+      (match.maps||[]).forEach(m => [...(m.playersA||[]),...(m.playersB||[])].forEach(p => {
+        const r = parseFloat(p.rating);
+        if (isNaN(r)) return;
+        const key = p.playerId || p.nickname;
+        const a = acc[key] || (acc[key] = { name: nameByKey[key] || p.nickname, sum: 0, adrSum: 0, n: 0 });
+        a.sum += r; a.adrSum += parseFloat(p.adr) || 0; a.n++;
+      }));
+      return Object.values(acc).map(a => ({ name: a.name, rating: a.sum / a.n, adr: a.adrSum / a.n }));
+    }
+
+    // Text of the message: best and worst player of the match, each with a randomly picked headline
+    function buildTelegramText(match) {
+      const r2 = x => Math.round(x * 100) / 100;
+      const list = matchPlayerAverages(match);
+      if (list.length < 2) return null;
+      list.sort((a, b) => (r2(b.rating) - r2(a.rating)) || (b.adr - a.adr) || a.name.localeCompare(b.name));
+      const best = list[0], worst = list[list.length - 1];
+      return pickRandom(TG_BEST_COPIES) + ' - ' + best.name + ' ' + r2(best.rating).toFixed(2) + '\n\n' +
+             pickRandom(TG_WORST_COPIES) + ' - ' + worst.name + ' ' + r2(worst.rating).toFixed(2);
+    }
+
+    let tgPendingId = null, tgSending = false;
+    function attachTgBtnListeners() {
+      document.querySelectorAll('.tg-btn').forEach(btn => btn.addEventListener('click', () => {
+        if (!isAdmin) return;
+        tgPendingId = btn.dataset.id;
+        const sent = btn.dataset.sent === '1';
+        document.getElementById('tgConfirmText').textContent = sent
+          ? 'Цей матч уже надсилали в групу. Надіслати ще раз?'
+          : 'Найкращий і найгірший гравець матчу підуть у групу через бота.';
+        document.getElementById('tgSendBtn').textContent = sent ? 'Надіслати ще раз' : 'Надіслати';
+        document.getElementById('tgSendBtn').disabled = false;
+        document.getElementById('tgConfirmError').textContent = '';
+        document.getElementById('tgConfirmOverlay').classList.add('open');
+      }));
+    }
+    function closeTgModal() {
+      if (tgSending) return;
+      tgPendingId = null;
+      document.getElementById('tgConfirmOverlay').classList.remove('open');
+    }
+    document.getElementById('tgCancelBtn').addEventListener('click', closeTgModal);
+    document.getElementById('tgConfirmOverlay').addEventListener('click', e => { if (e.target === document.getElementById('tgConfirmOverlay')) closeTgModal(); });
+    document.getElementById('tgSendBtn').addEventListener('click', async () => {
+      if (!isAdmin || tgSending || !tgPendingId) return;
+      const matchId = tgPendingId;
+      const match = _matchCache[matchId];
+      const errEl = document.getElementById('tgConfirmError');
+      const sendBtn = document.getElementById('tgSendBtn');
+      errEl.textContent = '';
+      const text = match ? buildTelegramText(match) : null;
+      if (!text) { errEl.textContent = 'У цьому матчі немає даних про рейтинг гравців.'; return; }
+
+      const idleLabel = sendBtn.textContent;
+      tgSending = true;
+      sendBtn.disabled = true; sendBtn.textContent = 'Надсилаємо...';
+      document.getElementById('tgCancelBtn').disabled = true;
+      let failed = '';
+      try {
+        const user = auth.currentUser;
+        if (!user) throw new Error('Увійдіть як адмін і спробуйте ще раз.');
+        const idToken = await user.getIdToken();
+        const res = await fetch('/.netlify/functions/send-result', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken, text })
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok || !data.ok) throw new Error(data.error || ('Помилка ' + res.status));
+        // Remember that this match was sent (the message is already in the group, so a failure here is not fatal)
+        try { await updateDoc(doc(db, 'matches', matchId), { telegramSentAt: new Date() }); }
+        catch (e) { console.error('Could not save the "sent" mark', e); }
+      } catch (e) {
+        failed = e.message || 'невідома помилка';
+        console.error('Telegram send failed', e);
+      } finally {
+        tgSending = false;
+        document.getElementById('tgCancelBtn').disabled = false;
+        sendBtn.disabled = false; sendBtn.textContent = idleLabel;
+      }
+      if (failed) { errEl.textContent = 'Не вдалося надіслати: ' + failed; return; }
+      tgPendingId = null;
+      document.getElementById('tgConfirmOverlay').classList.remove('open');
+      renderMatches();
+    });
+
     /* ═══ INIT ═══ */
     loadCsPlayers();
   </script>
