@@ -1596,30 +1596,52 @@
     ];
     const pickRandom = arr => arr[Math.floor(Math.random()*arr.length)];
 
-    // Average rating (and ADR, used only to break ties) of every player across all maps of the match
+    // Per-player totals across all maps of the match: average rating, total kills/deaths, ADR weighted by rounds
     function matchPlayerAverages(match) {
       const nameByKey = {};
       [...(match.teamA||[]),...(match.teamB||[])].forEach(p => { nameByKey[p.playerId || p.nickname] = p.nickname; });
       const acc = {};
-      (match.maps||[]).forEach(m => [...(m.playersA||[]),...(m.playersB||[])].forEach(p => {
-        const r = parseFloat(p.rating);
-        if (isNaN(r)) return;
-        const key = p.playerId || p.nickname;
-        const a = acc[key] || (acc[key] = { name: nameByKey[key] || p.nickname, sum: 0, adrSum: 0, n: 0 });
-        a.sum += r; a.adrSum += parseFloat(p.adr) || 0; a.n++;
+      (match.maps||[]).forEach(m => {
+        const rounds = (Number(m.scoreA) || 0) + (Number(m.scoreB) || 0);
+        [...(m.playersA||[]),...(m.playersB||[])].forEach(p => {
+          const r = parseFloat(p.rating);
+          if (isNaN(r)) return;
+          const key = p.playerId || p.nickname;
+          const a = acc[key] || (acc[key] = { name: nameByKey[key] || p.nickname, sum: 0, n: 0, kills: 0, deaths: 0, adrW: 0, rounds: 0 });
+          a.sum += r; a.n++;
+          a.kills += parseInt(p.kills) || 0;
+          a.deaths += parseInt(p.deaths) || 0;
+          a.adrW += (parseFloat(p.adr) || 0) * rounds; a.rounds += rounds;
+        });
+      });
+      return Object.values(acc).map(a => ({
+        name: a.name, rating: a.sum / a.n, kills: a.kills, deaths: a.deaths, adr: a.rounds ? a.adrW / a.rounds : 0
       }));
-      return Object.values(acc).map(a => ({ name: a.name, rating: a.sum / a.n, adr: a.adrSum / a.n }));
     }
 
-    // Text of the message: best and worst player of the match, each with a randomly picked headline
+    // Text of the Telegram message: match result, then the best and worst player (headline picked at random)
     function buildTelegramText(match) {
       const r2 = x => Math.round(x * 100) / 100;
       const list = matchPlayerAverages(match);
       if (list.length < 2) return null;
       list.sort((a, b) => (r2(b.rating) - r2(a.rating)) || (b.adr - a.adr) || a.name.localeCompare(b.name));
       const best = list[0], worst = list[list.length - 1];
-      return pickRandom(TG_BEST_COPIES) + ' - ' + best.name + ' ' + r2(best.rating).toFixed(2) + '\n\n' +
-             pickRandom(TG_WORST_COPIES) + ' - ' + worst.name + ' ' + r2(worst.rating).toFixed(2);
+
+      const maps = match.maps || [];
+      const winsA = maps.filter(m => m.winner === 'A').length;
+      const winsB = maps.filter(m => m.winner === 'B').length;
+      const header = winsA === winsB
+        ? '🎮 Матч завершено: нічия ' + winsA + ':' + winsB
+        : '🎮 Матч завершено: Команда ' + (winsA > winsB ? 'A' : 'B') + ' перемогла ' + Math.max(winsA, winsB) + ':' + Math.min(winsA, winsB);
+
+      const block = (icon, headline, p) =>
+        icon + ' ' + headline + ' — ' + p.name + '\n' +
+        '📊 Середній рейтинг за матч: ' + r2(p.rating).toFixed(2) + '\n' +
+        '⚔️ ' + p.kills + ' K / ' + p.deaths + ' D · ADR ' + Math.round(p.adr);
+
+      return header + '\n\n' +
+             block('🏆', pickRandom(TG_BEST_COPIES), best) + '\n\n' +
+             block('💀', pickRandom(TG_WORST_COPIES), worst);
     }
 
     // A saved map of a finished match -> the data the shared view needs (nicknames resolved to current names)
