@@ -273,6 +273,7 @@
     .result-score .rscore { color: var(--muted); } .result-score .rscore.win { color: var(--teal); }
     .result-winner { font-size: 13px; font-weight: 600; color: var(--muted); }
     .result-head .btn-sm { margin-left: auto; }
+    .shot-card { width: 960px; background: #fff; padding-bottom: 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; }
 
     /* CS player add/edit */
     .icon-btn { background: none; border: 1px solid var(--border); cursor: pointer; color: var(--muted); padding: 0; border-radius: 8px; width: 34px; height: 34px; transition: color 0.15s, background 0.15s, border-color 0.15s; display: inline-flex; align-items: center; justify-content: center; }
@@ -306,6 +307,7 @@
       .map-header { gap: 10px; }
     }
   </style>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
 
@@ -1388,33 +1390,53 @@
         '</div>';
     }
 
-    function statsTableHTML(label, cls, players, res) {
-      const rows = (players || []).map(p => {
-        const s = res.statsByNick[norm(p.nickname)];
-        const cells = s
+    // ── Shared map-result view ──
+    // Used by the upload preview in the modal AND by the Telegram screenshots, so a change here changes both.
+    // view = { map, scoreA, scoreB, winner, teamA:[row], teamB:[row] }
+    // row  = { nickname, kills, deaths, adr, kast, rating }  or  { nickname, missing:true }
+    function statsTableHTML(label, cls, rows) {
+      const body = (rows || []).map(s => {
+        const cells = !s.missing
           ? '<td>'+s.kills+'</td><td>'+s.deaths+'</td><td>'+s.adr+'</td><td>'+(s.kast!=null?s.kast+'%':'&#x2014;')+'</td><td style="font-weight:700">'+s.rating+'</td>'
           : '<td colspan="5" style="color:var(--coral)">не знайдено у файлі</td>';
-        return '<tr><td class="stats-nick">'+p.nickname+'</td>'+cells+'</tr>';
+        return '<tr><td class="stats-nick">'+s.nickname+'</td>'+cells+'</tr>';
       }).join('');
       return '<div class="stats-team-title '+cls+'">'+label+'</div>'+
-        '<table class="stats-table"><thead><tr><th>Гравець</th><th>K</th><th>D</th><th>ADR</th><th>KAST</th><th>Rating</th></tr></thead><tbody>'+rows+'</tbody></table>';
+        '<table class="stats-table"><thead><tr><th>Гравець</th><th>K</th><th>D</th><th>ADR</th><th>KAST</th><th>Rating</th></tr></thead><tbody>'+body+'</tbody></table>';
     }
 
-    function resultViewHTML(res, matchData, i) {
-      const wA = res.winner === 'A', wB = res.winner === 'B';
-      const warn = res.unmatched.length
-        ? '<div class="upload-warn">Не зіставлено з файлом: '+res.unmatched.join(', ')+'. Перевірте, що нікнейми у грі та в застосунку збігаються.</div>'
+    // opts (modal only): { replaceIndex, unmatched }
+    function mapResultHTML(view, opts) {
+      opts = opts || {};
+      const wA = view.winner === 'A', wB = view.winner === 'B';
+      const warn = (opts.unmatched && opts.unmatched.length)
+        ? '<div class="upload-warn">Не зіставлено з файлом: '+opts.unmatched.join(', ')+'. Перевірте, що нікнейми у грі та в застосунку збігаються.</div>'
+        : '';
+      const replaceBtn = opts.replaceIndex != null
+        ? '<button class="btn btn-sm btn-cancel" id="replaceBtn'+opts.replaceIndex+'">Інший файл</button>'
         : '';
       return '<div class="result-head">'+
-          '<div class="result-map">'+(res.map || 'Карта')+'</div>'+
-          '<div class="result-score"><span class="rscore'+(wA?' win':'')+'">'+res.scoreA+'</span><span>:</span><span class="rscore'+(wB?' win':'')+'">'+res.scoreB+'</span></div>'+
+          '<div class="result-map">'+(view.map || 'Карта')+'</div>'+
+          '<div class="result-score"><span class="rscore'+(wA?' win':'')+'">'+view.scoreA+'</span><span>:</span><span class="rscore'+(wB?' win':'')+'">'+view.scoreB+'</span></div>'+
           '<div class="result-winner">'+(wA?'Перемога: Команда A':wB?'Перемога: Команда B':'Нічия?')+'</div>'+
-          '<button class="btn btn-sm btn-cancel" id="replaceBtn'+i+'">Інший файл</button>'+
+          replaceBtn+
         '</div>'+warn+
         '<div class="stats-section">'+
-          statsTableHTML('Команда A','ta',matchData.teamA,res)+
-          statsTableHTML('Команда B','tb',matchData.teamB,res)+
+          statsTableHTML('Команда A','ta',view.teamA)+
+          statsTableHTML('Команда B','tb',view.teamB)+
         '</div>';
+    }
+
+    // Upload preview in the result modal
+    function resultViewHTML(res, matchData, i) {
+      const rowsFor = team => (team || []).map(p => {
+        const s = res.statsByNick[norm(p.nickname)];
+        return s ? Object.assign({ nickname: p.nickname }, s) : { nickname: p.nickname, missing: true };
+      });
+      return mapResultHTML(
+        { map: res.map, scoreA: res.scoreA, scoreB: res.scoreB, winner: res.winner, teamA: rowsFor(matchData.teamA), teamB: rowsFor(matchData.teamB) },
+        { replaceIndex: i, unmatched: res.unmatched }
+      );
     }
 
     function wireMapUploads(i) {
@@ -1600,6 +1622,41 @@
              pickRandom(TG_WORST_COPIES) + ' - ' + worst.name + ' ' + r2(worst.rating).toFixed(2);
     }
 
+    // A saved map of a finished match -> the data the shared view needs (nicknames resolved to current names)
+    function savedMapView(match, m) {
+      const nameByKey = {};
+      [...(match.teamA||[]),...(match.teamB||[])].forEach(p => { nameByKey[p.playerId || p.nickname] = p.nickname; });
+      const rows = list => (list||[]).map(p => ({
+        nickname: nameByKey[p.playerId || p.nickname] || p.nickname,
+        kills: p.kills, deaths: p.deaths, adr: p.adr, kast: p.kast, rating: p.rating
+      }));
+      return { map: m.map, scoreA: m.scoreA, scoreB: m.scoreB, winner: m.winner, teamA: rows(m.playersA), teamB: rows(m.playersB) };
+    }
+
+    // Draws every map with the shared view (off-screen), photographs it, returns one base64 PNG per map
+    async function buildMapScreenshots(match) {
+      if (typeof window.html2canvas !== 'function') throw new Error('Бібліотека для скріншотів не завантажилась. Оновіть сторінку.');
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
+      const holder = document.createElement('div');
+      holder.style.cssText = 'position:absolute;left:-10000px;top:0;width:960px;background:#fff;';
+      document.body.appendChild(holder);
+      const images = [];
+      try {
+        for (const m of (match.maps || [])) {
+          const card = document.createElement('div');
+          card.className = 'shot-card';
+          card.innerHTML = mapResultHTML(savedMapView(match, m));
+          holder.appendChild(card);
+          const canvas = await window.html2canvas(card, { scale: 2, backgroundColor: '#FFFFFF', logging: false });
+          images.push(canvas.toDataURL('image/png').split(',')[1]);
+          holder.removeChild(card);
+        }
+      } finally {
+        document.body.removeChild(holder);
+      }
+      return images;
+    }
+
     let tgPendingId = null, tgSending = false;
     function attachTgBtnListeners() {
       document.querySelectorAll('.tg-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -1608,7 +1665,7 @@
         const sent = btn.dataset.sent === '1';
         document.getElementById('tgConfirmText').textContent = sent
           ? 'Цей матч уже надсилали в групу. Надіслати ще раз?'
-          : 'Найкращий і найгірший гравець матчу підуть у групу через бота.';
+          : 'Скріншоти карт і найкращий та найгірший гравець матчу підуть у групу через бота.';
         document.getElementById('tgSendBtn').textContent = sent ? 'Надіслати ще раз' : 'Надіслати';
         document.getElementById('tgSendBtn').disabled = false;
         document.getElementById('tgConfirmError').textContent = '';
@@ -1640,11 +1697,14 @@
       try {
         const user = auth.currentUser;
         if (!user) throw new Error('Увійдіть як адмін і спробуйте ще раз.');
+        sendBtn.textContent = 'Готуємо скріншоти...';
+        const images = await buildMapScreenshots(match);
+        sendBtn.textContent = 'Надсилаємо...';
         const idToken = await user.getIdToken();
         const res = await fetch('/.netlify/functions/send-result', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken, text })
+          body: JSON.stringify({ idToken, text, images })
         });
         let data = {};
         try { data = await res.json(); } catch (_) {}
