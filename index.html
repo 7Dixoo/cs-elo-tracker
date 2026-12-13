@@ -134,6 +134,8 @@
     .tg-btn:hover { opacity: 0.8; }
     .tg-btn.sent { color: var(--muted); background: var(--bg); border-color: var(--border); }
     .confirm-text { font-size: 14px; color: var(--muted); margin: -12px 0 16px; line-height: 1.4; }
+    .field-ok { font-size: 13px; font-weight: 600; color: var(--teal); margin: 6px 0 10px; min-height: 16px; }
+    textarea.form-input { resize: vertical; min-height: 84px; font-family: 'DM Sans', sans-serif; line-height: 1.4; }
     .match-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .match-team-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
     .match-team-label.ta { color: var(--teal); } .match-team-label.tb { color: var(--amber); }
@@ -381,7 +383,7 @@
         <div class="page" id="page-cs-matches">
           <div class="page-header">
             <h1 class="page-title">Матчі</h1>
-            <button class="btn btn-primary" id="createMatchBtn">+ Створити матч</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-cancel" id="createPollBtn" style="display:none">Створити опитування</button><button class="btn btn-primary" id="createMatchBtn">+ Створити матч</button></div>
           </div>
           <div id="matchesList"></div>
         </div>
@@ -425,6 +427,24 @@
       <div class="confirm-actions">
         <button class="btn btn-cancel" id="confirmCancelBtn">Скасувати</button>
         <button class="btn btn-danger" id="confirmDeleteBtn">Підтвердити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game poll in Telegram -->
+  <div class="confirm-overlay" id="pollOverlay">
+    <div class="confirm-modal" style="max-width:420px">
+      <div class="confirm-title">Опитування на гру</div>
+      <div class="form-field">
+        <label class="form-label">Текст опитування</label>
+        <textarea class="form-input" id="pollText" rows="3" maxlength="300"></textarea>
+      </div>
+      <div class="confirm-text" style="margin:-4px 0 10px">Залиште порожнім, щоб надіслати текст за замовчуванням. Опитування піде в тему Voting.</div>
+      <div class="field-error" id="pollError"></div>
+      <div class="field-ok" id="pollOk"></div>
+      <div class="confirm-actions">
+        <button class="btn btn-cancel" id="pollCancelBtn">Скасувати</button>
+        <button class="btn btn-primary" id="pollSendBtn">Надіслати</button>
       </div>
     </div>
   </div>
@@ -661,6 +681,7 @@
       document.getElementById('adminLoginLink').style.display = isAdmin ? 'none' : 'inline-block';
       document.getElementById('gameSwitcher').classList.toggle('visible', isAdmin);
       document.getElementById('addCsPlayerBtn').style.display = isAdmin ? '' : 'none';
+      document.getElementById('createPollBtn').style.display = isAdmin ? '' : 'none';
       document.getElementById('csActionsTh').style.display = isAdmin ? '' : 'none';
       if (csPlayersLoaded) renderCsTable();
       if (!isAdmin && isDota) switchGame(false);
@@ -1585,18 +1606,14 @@
       'Поцілований Богом',
       'Зробив секс',
       'Найсильніший гейський гей зі всіх геїв',
-      'Видав пропістонів',
-      'Король щурятні'
+      'Видав пропістонів'
     ];
     const TG_WORST_COPIES = [
       'Варто потренуватися',
       'Сидів в іншій кімнаті',
       'Тренувався грати ногами',
       'Виїбав жопою',
-      'Грав з виключеним монітором',
-      'Дали на клика'
-      'Тут мав бути Андрій Новосаденко, але ти його перевершив'
-      'Фотографував суперників'
+      'Грав з виключеним монітором'
     ];
     const pickRandom = arr => arr[Math.floor(Math.random()*arr.length)];
 
@@ -1750,6 +1767,61 @@
       tgPendingId = null;
       document.getElementById('tgConfirmOverlay').classList.remove('open');
       renderMatches();
+    });
+
+    /* ═══ TELEGRAM: GAME POLL ═══ */
+    // Text used when the field is left empty. Change it here, in one place.
+    const POLL_DEFAULT_TEXT = '5 на 5 сьогодні? 20:30 UA';
+    let pollSending = false;
+    document.getElementById('pollText').placeholder = POLL_DEFAULT_TEXT;
+    function openPollModal() {
+      if (!isAdmin) return;
+      document.getElementById('pollText').value = '';
+      document.getElementById('pollError').textContent = '';
+      document.getElementById('pollOk').textContent = '';
+      document.getElementById('pollSendBtn').disabled = false;
+      document.getElementById('pollOverlay').classList.add('open');
+      setTimeout(() => document.getElementById('pollText').focus(), 50);
+    }
+    function closePollModal() {
+      if (pollSending) return;
+      document.getElementById('pollOverlay').classList.remove('open');
+    }
+    document.getElementById('createPollBtn').addEventListener('click', openPollModal);
+    document.getElementById('pollCancelBtn').addEventListener('click', closePollModal);
+    document.getElementById('pollOverlay').addEventListener('click', e => { if (e.target === document.getElementById('pollOverlay')) closePollModal(); });
+    document.getElementById('pollSendBtn').addEventListener('click', async () => {
+      if (!isAdmin || pollSending) return;
+      const question = document.getElementById('pollText').value.replace(/\s*\n+\s*/g, ' ').trim() || POLL_DEFAULT_TEXT;
+      const errEl = document.getElementById('pollError'), okEl = document.getElementById('pollOk');
+      const sendBtn = document.getElementById('pollSendBtn'), cancelBtn = document.getElementById('pollCancelBtn');
+      errEl.textContent = ''; okEl.textContent = '';
+      pollSending = true; sendBtn.disabled = true; sendBtn.textContent = 'Надсилаємо...'; cancelBtn.disabled = true;
+      let failed = '', sentOk = false;
+      try {
+        const user = auth.currentUser;
+        if (!user) throw new Error('Увійдіть як адмін і спробуйте ще раз.');
+        const idToken = await user.getIdToken();
+        const res = await fetch('/.netlify/functions/send-poll', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken, question })
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok || !data.ok) throw new Error(data.error || ('Помилка ' + res.status));
+        sentOk = true;
+      } catch (e) {
+        failed = e.message || 'невідома помилка';
+        console.error('Poll send failed', e);
+      } finally {
+        pollSending = false; cancelBtn.disabled = false;
+        sendBtn.textContent = 'Надіслати';
+        sendBtn.disabled = sentOk; // stay disabled after success so it can't be posted twice
+      }
+      if (failed) { errEl.textContent = 'Не вдалося надіслати: ' + failed; return; }
+      okEl.textContent = 'Опитування надіслано ✓';
+      setTimeout(closePollModal, 1200);
     });
 
     /* ═══ INIT ═══ */
