@@ -643,12 +643,13 @@
       return m;
     }
 
-    // Form = average of a player's last 5 recorded map ratings. Needs at least 5 or it's null (shown as "-").
+    // Form = average rating over the player's last 10 maps. Shown from 3 maps on: with 3–9 maps it averages
+    // what exists (so it grows gradually), from 10 maps on it's a rolling window of the last 10.
     // History entries are tagged with the matchId that added them, so deleting a match can cleanly undo its effect.
     function computeForm(history) {
-      if (!Array.isArray(history) || history.length < 5) return null;
-      const last5 = history.slice(-5);
-      return Math.round((last5.reduce((s,e)=>s+e.rating,0)/5)*100)/100;
+      if (!Array.isArray(history) || history.length < 3) return null;
+      const last = history.slice(-10);
+      return Math.round((last.reduce((s,e)=>s+e.rating,0)/last.length)*100)/100;
     }
 
     // Game icons (custom, not the official Valve logos). White stroke for the accent-coloured logo tile.
