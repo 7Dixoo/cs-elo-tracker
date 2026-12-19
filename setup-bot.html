@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Підключення команди бота</title>
+  <style>
+    body { font-family: sans-serif; max-width: 560px; margin: 60px auto; padding: 0 20px; background: #f9f8f5; }
+    h1 { color: #1D9E75; }
+    input { display: block; width: 100%; max-width: 320px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+    button { background: #1D9E75; color: #fff; border: none; padding: 12px 22px; font-size: 15px; border-radius: 10px; cursor: pointer; margin-right: 8px; }
+    button.gray { background: #fff; color: #333; border: 1px solid #ddd; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #out { margin-top: 22px; background: #fff; border-radius: 10px; padding: 16px; font-size: 14px; line-height: 1.7; min-height: 50px; }
+    .ok { color: #1D9E75; font-weight: 600; } .err { color: #D85A30; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>🤖 Команда /start_vote</h1>
+  <p>Увійдіть як адмін і підключіть команду. Відкривайте цю сторінку на основній адресі сайту.</p>
+  <input id="email" type="email" placeholder="Email адміна" />
+  <input id="password" type="password" placeholder="Пароль адміна" />
+  <button id="on">Підключити</button><button id="off" class="gray">Відключити</button>
+  <div id="out">Очікую...</div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    const auth = getAuth(initializeApp({ apiKey: "AIzaSyAnl2eDvVhtOW7OpqPY_6OB9tx83qEl2f0", authDomain: "cs-elo-tracker.firebaseapp.com", projectId: "cs-elo-tracker", appId: "1:622599284782:web:2e73bf9f27304693ba97bf" }));
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    async function go(action) {
+      const out = document.getElementById('out'), btns = document.querySelectorAll('button');
+      btns.forEach(b => b.disabled = true); out.textContent = 'Працюю...';
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById('email').value.trim(), document.getElementById('password').value);
+        const idToken = await auth.currentUser.getIdToken();
+        const res = await fetch('/.netlify/functions/setup-webhook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, action }) });
+        let d = {}; try { d = await res.json(); } catch (e) {}
+        if (!res.ok && !d.error) d.error = 'Помилка ' + res.status;
+        out.innerHTML = d.error ? '<span class="err">✗ ' + esc(d.error) + '</span>'
+          : (d.ok ? '<span class="ok">✅ Готово.</span>' : '<span class="err">✗ Не все спрацювало</span>') +
+            '<br>Webhook: ' + esc(d.webhook) + '<br>Команда в меню: ' + esc(d.commands) + (d.url ? '<br><span style="color:#777">' + esc(d.url) + '</span>' : '');
+      } catch (e) { out.innerHTML = '<span class="err">✗ ' + esc(e.message) + '</span>'; }
+      btns.forEach(b => b.disabled = false);
+    }
+    document.getElementById('on').addEventListener('click', () => go('setup'));
+    document.getElementById('off').addEventListener('click', () => go('remove'));
+  </script>
+</body>
+</html>
