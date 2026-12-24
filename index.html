@@ -193,6 +193,12 @@
     .pool-item.disabled { cursor: default; }
     .pool-item.disabled:hover { background: transparent; }
     .pool-empty { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+    .pool-inactive-toggle { width: 100%; text-align: left; padding: 10px 12px; border: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .inactive-block { margin-top: 16px; }
+    .inactive-block summary { cursor: pointer; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--muted); }
+    .inactive-block .table-wrap { margin-top: 8px; }
+    .inactive-block th { cursor: default; }
+    .inactive-block th:hover { color: var(--muted); }
     .selected-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; min-height: 0; }
     .selected-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; border: 2px dashed var(--border); border-radius: var(--radius-md); min-height: 120px; text-align: center; padding: 16px; }
     .selected-item { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; flex-shrink: 0; }
@@ -378,6 +384,18 @@
               <tbody id="csTbody"><tr class="state-row"><td colspan="8"><div><div class="spinner"></div></div><div>Завантаження...</div></td></tr></tbody>
             </table>
           </div>
+          <details class="inactive-block" id="csInactive" style="display:none">
+            <summary>Неактивні гравці (<span id="csInactiveCount">0</span>)</summary>
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th class="center">#</th><th>Гравець</th><th class="right">Elo</th><th class="right hide-mobile">Форма</th><th class="right hide-mobile">Матчі</th><th class="right hide-mobile">Перемоги</th><th class="right">Вінрейт</th>
+                  <th id="csInactiveActionsTh" style="display:none;width:1%"></th>
+                </tr></thead>
+                <tbody id="csInactiveTbody"></tbody>
+              </table>
+            </div>
+          </details>
         </div>
         <!-- CS Matches -->
         <div class="page" id="page-cs-matches">
@@ -664,6 +682,7 @@
     let dotaSortCol = 'mmr', dotaSortDir = 'desc';
     let isAdmin = false, isDota = false;
     let csPlayersLoaded = false;
+    let recentActivity = null, poolInactiveOpen = false;
 
     // Result modal state
     let currentResultMatch = null; // { matchData, matchId, isLocal }
@@ -763,9 +782,34 @@
     });
 
     /* ═══ CS PLAYERS ═══ */
+    // ── Active / inactive players ──
+    // Inactive = has played before, but not in any of the group's last 30 maps. A player with 0 maps stays active.
+    const INACTIVE_WINDOW = 30;
+    async function loadRecentActivity() {
+      try {
+        const snap = await getDocs(query(collection(db,'matches'), orderBy('createdAt','desc')));
+        const ids = new Set(), nicks = new Set();
+        let count = 0;
+        for (const d of snap.docs) {
+          const m = d.data();
+          if (!m.finished) continue;
+          for (const mp of [...(m.maps||[])].reverse()) {
+            if (count >= INACTIVE_WINDOW) break;
+            [...(mp.playersA||[]),...(mp.playersB||[])].forEach(e => { if (e.playerId) ids.add(e.playerId); else nicks.add(e.nickname); });
+            count++;
+          }
+          if (count >= INACTIVE_WINDOW) break;
+        }
+        recentActivity = count ? { ids, nicks } : null;
+      } catch(e) { console.error('Activity load failed', e); recentActivity = null; } // on failure everyone counts as active
+    }
+    function isInactive(p) {
+      return !!recentActivity && p.games > 0 && !recentActivity.ids.has(p._id) && !recentActivity.nicks.has(p.nickname);
+    }
+
     async function loadCsPlayers() {
       try {
-        const snap = await getDocs(collection(db, 'players'));
+        const [snap] = await Promise.all([getDocs(collection(db, 'players')), loadRecentActivity()]);
         allCsPlayers = snap.docs.map(d => { const p = d.data(); p.winrate = p.games > 0 ? Math.round((p.wins/p.games)*100) : 0; p._id = d.id; return p; });
         csPlayersLoaded = true;
         renderCsTable();
@@ -777,13 +821,19 @@
         if (typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase();}
         return csSortDir==='asc'?(av<bv?-1:av>bv?1:0):(av>bv?-1:av<bv?1:0);
       });
-      document.getElementById('csTbody').innerHTML = sorted.map((p,i) => {
-        const rank=i+1, rl=rank===1?'&#127947;':rank===2?'&#129352;':rank===3?'&#129353;':rank;
-        const rc=rank<=3?'rank-'+rank:'', ini=p.nickname.slice(0,2).toUpperCase();
+      const rowHtml = (p,i,medals) => {
+        const rank=i+1, rl=!medals?rank:rank===1?'&#127947;':rank===2?'&#129352;':rank===3?'&#129353;':rank;
+        const rc=medals&&rank<=3?'rank-'+rank:'', ini=p.nickname.slice(0,2).toUpperCase();
         const wr=p.winrate, wrc=wr>=55?'':wr>=45?'mid':'low';
         const fd=p.form!=null?p.form.toFixed(2):'&#x2014;', fc=p.form!=null?'var(--text)':'var(--muted)';
         return '<tr><td class="rank center '+rc+'">'+rl+'</td><td><div class="player-cell"><div class="avatar">'+ini+'</div><div class="player-name">'+p.nickname+'</div></div></td><td class="right"><span class="elo-value">'+p.elo+'</span></td><td class="right hide-mobile" style="font-weight:600;color:'+fc+'">'+fd+'</td><td class="right hide-mobile">'+p.games+'</td><td class="right hide-mobile"><span class="wins-text">'+p.wins+'</span> <span style="color:var(--border)">/</span> <span class="losses-text">'+p.losses+'</span></td><td><div class="winrate-cell"><div class="winrate-bar-track"><div class="winrate-bar-fill '+wrc+'" style="width:'+wr+'%"></div></div><span class="winrate-pct">'+wr+'%</span></div></td>'+(isAdmin?'<td class="center"><button class="icon-btn edit-player-btn" data-id="'+p._id+'" title="Редагувати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button></td>':'')+'</tr>';
-      }).join('');
+      };
+      const active = sorted.filter(p=>!isInactive(p)), inactive = sorted.filter(isInactive);
+      document.getElementById('csTbody').innerHTML = active.map((p,i)=>rowHtml(p,i,true)).join('');
+      document.getElementById('csInactiveTbody').innerHTML = inactive.map((p,i)=>rowHtml(p,i,false)).join('');
+      document.getElementById('csInactive').style.display = inactive.length ? '' : 'none';
+      document.getElementById('csInactiveCount').textContent = inactive.length;
+      document.getElementById('csInactiveActionsTh').style.display = isAdmin ? '' : 'none';
       document.querySelectorAll('.edit-player-btn').forEach(btn=>btn.addEventListener('click',()=>openCsPlayerModal(btn.dataset.id)));
       document.querySelectorAll('th[data-table="cs"]').forEach(th => {
         th.classList.toggle('sorted', th.dataset.col===csSortCol);
@@ -1085,6 +1135,7 @@
     /* ═══ MATCH CREATION MODAL ═══ */
     function openModal() {
       selectedPlayers=[]; swapSource=null; teamA=[]; teamB=[];
+      poolInactiveOpen=false;
       showStep('select');
       document.getElementById('modalOverlay').classList.add('open');
       document.body.style.overflow='hidden';
@@ -1111,7 +1162,14 @@
       const available = allCsPlayers.filter(p=>!selectedPlayers.some(s=>s.nickname===p.nickname)&&p.nickname.toLowerCase().includes(q)).sort((a,b)=>b.elo-a.elo);
       const pool = document.getElementById('playerPool');
       if(!available.length) { pool.innerHTML='<div class="pool-empty">'+(q?'Гравців не знайдено':'Всі гравці вже вибрані')+'</div>'; return; }
-      pool.innerHTML = available.map(p=>'<div class="pool-item'+(full?' disabled':'')+'" data-nick="'+p.nickname+'"><div class="avatar" style="width:28px;height:28px;font-size:10px">'+p.nickname.slice(0,2).toUpperCase()+'</div><span class="pool-item-name">'+p.nickname+'</span><span class="pool-item-meta"><span>'+p.elo+' elo</span><span>'+(p.form!=null?p.form.toFixed(2):'&#x2014;')+'</span></span><button class="pool-add-btn" data-nick="'+p.nickname+'"'+(full?' disabled':'')+'>+ Додати</button></div>').join('');
+      const itemHtml = p=>'<div class="pool-item'+(full?' disabled':'')+'" data-nick="'+p.nickname+'"><div class="avatar" style="width:28px;height:28px;font-size:10px">'+p.nickname.slice(0,2).toUpperCase()+'</div><span class="pool-item-name">'+p.nickname+'</span><span class="pool-item-meta"><span>'+p.elo+' elo</span><span>'+(p.form!=null?p.form.toFixed(2):'&#x2014;')+'</span></span><button class="pool-add-btn" data-nick="'+p.nickname+'"'+(full?' disabled':'')+'>+ Додати</button></div>';
+      const act = available.filter(p=>!isInactive(p)), inact = available.filter(isInactive);
+      const open = poolInactiveOpen || !!q; // searching always opens the inactive list
+      pool.innerHTML = act.map(itemHtml).join('') + (inact.length
+        ? '<button type="button" class="pool-inactive-toggle">'+(open?'&#9662;':'&#9656;')+' Неактивні гравці ('+inact.length+')</button>' + (open ? inact.map(itemHtml).join('') : '')
+        : '');
+      const toggle = pool.querySelector('.pool-inactive-toggle');
+      if (toggle) toggle.addEventListener('click', () => { poolInactiveOpen = !poolInactiveOpen; renderPool(q); });
       pool.querySelectorAll('.pool-item').forEach(item => {
         item.addEventListener('click', () => {
           if(selectedPlayers.length>=10) return;
@@ -1252,6 +1310,7 @@
       }
       try { await deleteDoc(doc(db,'matches',matchId)); } catch(e){ console.error('Match delete failed',e); }
       delete _matchCache[matchId];
+      await loadRecentActivity();
       renderCsTable();
     }
 
@@ -1593,6 +1652,7 @@
           } catch(e) { console.error('Player update failed',p.nickname,e); }
         });
         await Promise.all(updatePromises);
+        await loadRecentActivity();
         renderCsTable();
       }
 
