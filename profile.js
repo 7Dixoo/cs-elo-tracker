@@ -109,7 +109,7 @@ function profileHTML(p, hist) {
 // ── UI ──
 const style = document.createElement('style');
 style.textContent = `
-  #csTbody tr:not(.state-row) { cursor: pointer; }
+  #csTbody tr:not(.state-row), #csInactiveTbody tr { cursor: pointer; }
   .pf-head { display: flex; align-items: center; gap: 14px; }
   .pf-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--accent-light); color: var(--accent); font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .pf-name { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; word-break: break-word; }
@@ -166,7 +166,7 @@ async function openProfile(nick) {
 
 // A click on a player row opens the profile (the edit button keeps its own action)
 document.addEventListener('click', e => {
-  const row = e.target.closest('#csTbody tr');
+  const row = e.target.closest('#csTbody tr, #csInactiveTbody tr');
   if (!row || row.classList.contains('state-row') || e.target.closest('button')) return;
   const nameEl = row.querySelector('.player-name');
   if (nameEl) openProfile(nameEl.textContent.trim());
