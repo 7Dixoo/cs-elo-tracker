@@ -50,7 +50,8 @@ function buildHistory(player, matches) {
 }
 
 function summarize(hist) {
-  const maps = hist.flatMap(h => h.maps);
+  // Last 30 maps only (hist is newest first; maps inside a match are in play order, so reverse them)
+  const maps = hist.flatMap(h => h.maps.slice().reverse()).slice(0, 30);
   const K = maps.reduce((s, x) => s + x.kills, 0), D = maps.reduce((s, x) => s + x.deaths, 0);
   const rounds = maps.reduce((s, x) => s + (Number(x.own) || 0) + (Number(x.opp) || 0), 0);
   const adrW = maps.reduce((s, x) => s + x.adr * ((Number(x.own) || 0) + (Number(x.opp) || 0)), 0);
@@ -78,7 +79,7 @@ function profileHTML(p, hist) {
       card('Перемоги / Поразки', (p.wins || 0) + ' / ' + (p.losses || 0)) + card('Вінрейт', wr + '%') +
     '</div>' +
     '<div class="pf-sec">Форма: останні карти (від нових до старих)</div><div class="pf-chips">' + chips + '</div>' +
-    '<div class="pf-sec">Статистика за картами в базі (' + s.n + ')</div>' +
+    '<div class="pf-sec">Статистика за ' + (s.n >= 30 ? 'останні 30 карт' : 'всі карти в базі (' + s.n + ')') + '</div>' +
     '<div class="pf-cards">' +
       card('K / D', s.n ? s.K + ' / ' + s.D : '—') + card('K/D', f2(s.kd)) +
       card('ADR', s.adr == null ? '—' : s.adr.toFixed(1)) + card('KAST', s.kast == null ? '—' : Math.round(s.kast) + '%') +
