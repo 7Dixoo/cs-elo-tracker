@@ -195,6 +195,7 @@
     .pool-empty { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
     .pool-inactive-toggle { width: 100%; text-align: left; padding: 10px 12px; border: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
     .inactive-block { margin-top: 16px; }
+    .th-sub { display: block; font-size: 9px; font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .75; }
     .inactive-block summary { cursor: pointer; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--muted); }
     .inactive-block .table-wrap { margin-top: 8px; }
     .inactive-block th { cursor: default; }
@@ -375,13 +376,14 @@
                 <th class="center">#</th>
                 <th data-col="nickname" data-table="cs">Гравець <span class="sort-arrow">&#x21D5;</span></th>
                 <th data-col="elo" data-table="cs" class="sorted right">Elo <span class="sort-arrow">&#x2193;</span></th>
-                <th data-col="form" data-table="cs" class="right hide-mobile">Форма <span class="sort-arrow">&#x21D5;</span></th>
+                <th data-col="form" data-table="cs" class="right hide-mobile">Форма <span class="sort-arrow">&#x21D5;</span><span class="th-sub">за 10 карт</span></th>
+                <th data-col="adr30" data-table="cs" class="right hide-mobile">ADR <span class="sort-arrow">&#x21D5;</span><span class="th-sub">за 30 карт</span></th>
                 <th data-col="games" data-table="cs" class="right hide-mobile">Матчі <span class="sort-arrow">&#x21D5;</span></th>
                 <th data-col="wins" data-table="cs" class="right hide-mobile">Перемоги <span class="sort-arrow">&#x21D5;</span></th>
                 <th data-col="winrate" data-table="cs" class="right">Вінрейт <span class="sort-arrow">&#x21D5;</span></th>
                 <th id="csActionsTh" style="display:none;width:1%"></th>
               </tr></thead>
-              <tbody id="csTbody"><tr class="state-row"><td colspan="8"><div><div class="spinner"></div></div><div>Завантаження...</div></td></tr></tbody>
+              <tbody id="csTbody"><tr class="state-row"><td colspan="9"><div><div class="spinner"></div></div><div>Завантаження...</div></td></tr></tbody>
             </table>
           </div>
           <details class="inactive-block" id="csInactive" style="display:none">
@@ -389,7 +391,7 @@
             <div class="table-wrap">
               <table>
                 <thead><tr>
-                  <th class="center">#</th><th>Гравець</th><th class="right">Elo</th><th class="right hide-mobile">Форма</th><th class="right hide-mobile">Матчі</th><th class="right hide-mobile">Перемоги</th><th class="right">Вінрейт</th>
+                  <th class="center">#</th><th>Гравець</th><th class="right">Elo</th><th class="right hide-mobile">Форма<span class="th-sub">за 10 карт</span></th><th class="right hide-mobile">ADR<span class="th-sub">за 30 карт</span></th><th class="right hide-mobile">Матчі</th><th class="right hide-mobile">Перемоги</th><th class="right">Вінрейт</th>
                   <th id="csInactiveActionsTh" style="display:none;width:1%"></th>
                 </tr></thead>
                 <tbody id="csInactiveTbody"></tbody>
@@ -682,7 +684,7 @@
     let dotaSortCol = 'mmr', dotaSortDir = 'desc';
     let isAdmin = false, isDota = false;
     let csPlayersLoaded = false;
-    let recentActivity = null, poolInactiveOpen = false;
+    let recentActivity = null, poolInactiveOpen = false, mapEntries = [];
 
     // Result modal state
     let currentResultMatch = null; // { matchData, matchId, isLocal }
@@ -788,20 +790,34 @@
     async function loadRecentActivity() {
       try {
         const snap = await getDocs(query(collection(db,'matches'), orderBy('createdAt','desc')));
-        const ids = new Set(), nicks = new Set();
+        const ids = new Set(), nicks = new Set(), entries = [];
         let count = 0;
         for (const d of snap.docs) {
           const m = d.data();
           if (!m.finished) continue;
           for (const mp of [...(m.maps||[])].reverse()) {
-            if (count >= INACTIVE_WINDOW) break;
-            [...(mp.playersA||[]),...(mp.playersB||[])].forEach(e => { if (e.playerId) ids.add(e.playerId); else nicks.add(e.nickname); });
+            const rounds = (Number(mp.scoreA)||0) + (Number(mp.scoreB)||0);
+            const recent = count < INACTIVE_WINDOW;
+            [...(mp.playersA||[]),...(mp.playersB||[])].forEach(e => {
+              entries.push({ id: e.playerId, nick: e.nickname, adr: parseFloat(e.adr), rounds });
+              if (recent) { if (e.playerId) ids.add(e.playerId); else nicks.add(e.nickname); }
+            });
             count++;
           }
-          if (count >= INACTIVE_WINDOW) break;
         }
+        mapEntries = entries; // newest first
         recentActivity = count ? { ids, nicks } : null;
       } catch(e) { console.error('Activity load failed', e); recentActivity = null; } // on failure everyone counts as active
+    }
+    // ADR over the player's own last 30 maps, weighted by rounds (same rule as in the player profile)
+    function playerAdr(p) {
+      let n = 0, sum = 0, rounds = 0;
+      for (const e of mapEntries) {
+        if (e.id ? e.id !== p._id : String(e.nick).toLowerCase() !== String(p.nickname).toLowerCase()) continue;
+        if (!isNaN(e.adr)) { sum += e.adr * e.rounds; rounds += e.rounds; }
+        if (++n >= 30) break;
+      }
+      return rounds ? sum / rounds : null;
     }
     function isInactive(p) {
       return !!recentActivity && p.games > 0 && !recentActivity.ids.has(p._id) && !recentActivity.nicks.has(p.nickname);
@@ -813,9 +829,10 @@
         allCsPlayers = snap.docs.map(d => { const p = d.data(); p.winrate = p.games > 0 ? Math.round((p.wins/p.games)*100) : 0; p._id = d.id; return p; });
         csPlayersLoaded = true;
         renderCsTable();
-      } catch(e) { document.getElementById('csTbody').innerHTML = '<tr class="state-row"><td colspan="8">Помилка завантаження.</td></tr>'; }
+      } catch(e) { document.getElementById('csTbody').innerHTML = '<tr class="state-row"><td colspan="9">Помилка завантаження.</td></tr>'; }
     }
     function renderCsTable() {
+      allCsPlayers.forEach(p => { p.adr30 = playerAdr(p); });
       const sorted = [...allCsPlayers].sort((a,b) => {
         let av = a[csSortCol]??-Infinity, bv = b[csSortCol]??-Infinity;
         if (typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase();}
@@ -826,7 +843,7 @@
         const rc=medals&&rank<=3?'rank-'+rank:'', ini=p.nickname.slice(0,2).toUpperCase();
         const wr=p.winrate, wrc=wr>=55?'':wr>=45?'mid':'low';
         const fd=p.form!=null?p.form.toFixed(2):'&#x2014;', fc=p.form!=null?'var(--text)':'var(--muted)';
-        return '<tr><td class="rank center '+rc+'">'+rl+'</td><td><div class="player-cell"><div class="avatar">'+ini+'</div><div class="player-name">'+p.nickname+'</div></div></td><td class="right"><span class="elo-value">'+p.elo+'</span></td><td class="right hide-mobile" style="font-weight:600;color:'+fc+'">'+fd+'</td><td class="right hide-mobile">'+p.games+'</td><td class="right hide-mobile"><span class="wins-text">'+p.wins+'</span> <span style="color:var(--border)">/</span> <span class="losses-text">'+p.losses+'</span></td><td><div class="winrate-cell"><div class="winrate-bar-track"><div class="winrate-bar-fill '+wrc+'" style="width:'+wr+'%"></div></div><span class="winrate-pct">'+wr+'%</span></div></td>'+(isAdmin?'<td class="center"><button class="icon-btn edit-player-btn" data-id="'+p._id+'" title="Редагувати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button></td>':'')+'</tr>';
+        return '<tr><td class="rank center '+rc+'">'+rl+'</td><td><div class="player-cell"><div class="avatar">'+ini+'</div><div class="player-name">'+p.nickname+'</div></div></td><td class="right"><span class="elo-value">'+p.elo+'</span></td><td class="right hide-mobile" style="font-weight:600;color:'+fc+'">'+fd+'</td><td class="right hide-mobile">'+(p.adr30!=null?p.adr30.toFixed(1):'&#x2014;')+'</td><td class="right hide-mobile">'+p.games+'</td><td class="right hide-mobile"><span class="wins-text">'+p.wins+'</span> <span style="color:var(--border)">/</span> <span class="losses-text">'+p.losses+'</span></td><td><div class="winrate-cell"><div class="winrate-bar-track"><div class="winrate-bar-fill '+wrc+'" style="width:'+wr+'%"></div></div><span class="winrate-pct">'+wr+'%</span></div></td>'+(isAdmin?'<td class="center"><button class="icon-btn edit-player-btn" data-id="'+p._id+'" title="Редагувати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button></td>':'')+'</tr>';
       };
       const active = sorted.filter(p=>!isInactive(p)), inactive = sorted.filter(isInactive);
       document.getElementById('csTbody').innerHTML = active.map((p,i)=>rowHtml(p,i,true)).join('');
